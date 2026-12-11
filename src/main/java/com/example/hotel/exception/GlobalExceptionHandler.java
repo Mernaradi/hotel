@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
 import java.time.LocalDateTime;
 
@@ -31,7 +32,10 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
         return buildResponse(HttpStatus.BAD_REQUEST, message);
     }
-
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
+        return buildResponse(HttpStatus.UNAUTHORIZED, "Fel användarnamn eller lösenord");
+    }
     private ResponseEntity<ErrorResponse> buildResponse(HttpStatus status, String message) {
         ErrorResponse error = new ErrorResponse(LocalDateTime.now(), status.value(), message);
         return ResponseEntity.status(status).body(error);
